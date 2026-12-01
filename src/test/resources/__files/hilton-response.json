@@ -1,0 +1,20 @@
+{
+  "hotel": "Hilton",
+  "city": "{{request.query.city}}",
+  "query": {
+    "startDate": "{{request.query.startDate}}",
+    "endDate": "{{request.query.endDate}}",
+    "persons": {{randomInt lower=1 upper=3}}
+  },
+  "availableRooms":
+  [
+    {{#each (range 5 (randomInt lower=6 upper=200))}}
+    {
+      "roomId": "{{randomValue type='UUID'}}",
+      "type": "{{pickRandom 'Single' 'Double' 'Suite' 'Deluxe' 'Executive'}}",
+      "pricePerNight": {{randomInt lower=80 upper=350}},
+      "bedCount": {{randomInt lower=1 upper=3}}
+    }{{#unless @last}},{{/unless}}
+    {{/each}}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/ibis/[^/]+",
+    "headers": {
+      "Authorization": {
+        "matches": "Bearer\\s+IBIS-CLIENT-CREDENTIALS-TOKEN"
+      }
+    },
+    "queryParameters": {
+      "startDate": { "matches": ".*" },
+      "endDate": { "matches": ".*" },
+      "persons": { "matches": ".*" }
+    }
+  },
+  "response": {
+    "status": 200,
+    "transformers": ["response-template"],
+    "delayDistribution": {
+      "type": "lognormal",
+      "median": 1,
+      "sigma": 0.3,
+      "maxValue": 2500
+    },
+    "headers": { "Content-Type": "application/json" },
+    "bodyFileName": "ibis-response.json"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "priority": 2,
+  "request": {
+    "method": "GET",
+    "urlPath": "/valk",
+    "headers": {
+      "X-API-TOKEN": {
+        "equalTo": "VALK-SECRET-TOKEN"
+      }
+    }
+  },
+  "response": {
+    "transformers": ["response-template"],
+    "status": 500,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "error-response.json"
+  }
+}

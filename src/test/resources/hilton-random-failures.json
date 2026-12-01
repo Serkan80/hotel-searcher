@@ -1,0 +1,20 @@
+{
+  "priority": 2,
+  "request": {
+    "method": "GET",
+    "urlPath": "/hilton",
+    "headers": {
+      "Authorization": {
+        "matches": "Basic aGlsdG9uLXVzZXI6aGlsdG9uLXBhc3M="
+      }
+    }
+  },
+  "response": {
+    "transformers": ["response-template"],
+    "status": 500,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "error-response.json"
+  }
+}

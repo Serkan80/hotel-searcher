@@ -1,0 +1,31 @@
+{
+  "priority" : 10,
+  "request" : {
+    "method" : "GET",
+    "urlPathPattern" : "/api/ibis/.*",
+    "headers" : {
+      "Authorization" : {
+        "equalTo" : "Bearer DUMMY_BEARER_TOKEN"
+      }
+    },
+    "queryParameters" : {
+      "persons" : {
+        "matches" : ".*"
+      },
+      "endDate" : {
+        "matches" : ".*"
+      },
+      "startDate" : {
+        "matches" : ".*"
+      }
+    }
+  },
+  "response" : {
+    "status" : 200,
+    "body" : "{\n  \"hotel\": \"Ibis\",\n  \"city\": \"{{request.pathSegments.[2]}}\",\n  \"query\": {\n    \"startDate\": \"{{request.query.startDate}}\",\n    \"endDate\": \"{{request.query.endDate}}\",\n    \"persons\": {{randomInt lower=1 upper=3}}\n  },\n  \"availableRooms\":\n  [\n    {{#each (range 5 (randomInt lower=6 upper=10))}}\n    {\n      \"roomId\": \"{{randomValue type='UUID'}}\",\n      \"type\": \"{{pickRandom 'Single' 'Double' 'Suite' 'Deluxe' 'Executive'}}\",\n      \"pricePerNight\": {{randomInt lower=80 upper=350}},\n      \"bedCount\": {{randomInt lower=1 upper=3}}\n    }{{#unless @last}},{{/unless}}\n    {{/each}}\n  ]\n}\n",
+    "transformers" : [ "response-template" ],
+    "headers" : {
+      "Content-Type" : "application/json"
+    }
+  }
+}

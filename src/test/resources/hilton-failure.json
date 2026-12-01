@@ -1,0 +1,17 @@
+{
+  "priority": 3,
+  "request": {
+    "method": "GET",
+    "urlPath": "/hilton"
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "WWW-Authenticate": "Basic realm=\"Hilton\"",
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "error": "Unauthorized - Basic Auth required"
+    }
+  }
+}

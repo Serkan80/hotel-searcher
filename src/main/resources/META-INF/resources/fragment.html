@@ -1,0 +1,14 @@
+<table x-init="get('/pages/fruits')" x-show="data.length > 0">
+    <thead>
+    <th>Name</th>
+    <th>Family</th>
+    </thead>
+    <tbody>
+    <template x-for="fruit in data">
+        <tr>
+            <td x-text="fruit.name"></td>
+            <td x-text="fruit.family"></td>
+        </tr>
+    </template>
+    </tbody>
+</table>

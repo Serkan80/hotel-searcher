@@ -1,0 +1,4 @@
+{
+  "error": "Random failure occurred",
+  "traceId": "{{randomValue length=12 type='ALPHANUMERIC'}}"
+}

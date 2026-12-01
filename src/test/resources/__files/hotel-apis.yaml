@@ -1,0 +1,100 @@
+openapi: 3.0.0
+info:
+  title: Hotel Availability Mock API
+  version: "1.0.0"
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /hilton:
+    get:
+      summary: Hilton hotel availability
+      parameters:
+        - in: query
+          name: startDate
+          schema: { type: string }
+        - in: query
+          name: endDate
+          schema: { type: string }
+        - in: query
+          name: city
+          schema: { type: string }
+        - in: query
+          name: persons
+          schema: { type: integer }
+      security:
+        - basicAuth: []
+      responses:
+        200:
+          description: Hilton rooms
+        401:
+          description: Unauthorized
+
+  /valk:
+    get:
+      summary: Van der Valk hotel availability
+      parameters:
+        - in: query
+          name: startDate
+          schema: { type: string }
+        - in: query
+          name: endDate
+          schema: { type: string }
+        - in: query
+          name: city
+          schema: { type: string }
+        - in: query
+          name: persons
+          schema: { type: integer }
+      security:
+        - apiKeyValk: []
+      responses:
+        200:
+          description: Van der Valk rooms
+        403:
+          description: Forbidden
+
+  /api/ibis/{city}:
+    get:
+      summary: Ibis hotel availability by city
+      parameters:
+        - in: path
+          name: city
+          required: true
+          schema: { type: string }
+        - in: query
+          name: startDate
+          schema: { type: string }
+        - in: query
+          name: endDate
+          schema: { type: string }
+        - in: query
+          name: persons
+          schema: { type: integer }
+      security:
+        - bearerIbis: []
+      responses:
+        200:
+          description: Ibis rooms
+        401:
+          description: Unauthorized
+
+  /oauth/token:
+    post:
+      summary: OAuth2 token endpoint for Ibis
+      responses:
+        200:
+          description: Token issued
+
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    apiKeyValk:
+      type: apiKey
+      name: X-API-TOKEN
+      in: header
+    bearerIbis:
+      type: http
+      scheme: bearer

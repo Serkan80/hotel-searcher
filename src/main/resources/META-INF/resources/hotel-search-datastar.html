@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hotel Search</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Datastart.js -->
+    <script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.1/bundles/datastar.js"></script>
+
+    <script>
+        // Build query string from form inputs (individual parameters instead of datastar JSON)
+        function buildQueryString() {
+            const city = document.querySelector('input[name="city"]').value;
+            const startDate = document.querySelector('input[name="startDate"]').value;
+            const endDate = document.querySelector('input[name="endDate"]').value;
+            const persons = document.querySelector('input[name="persons"]').value;
+
+            return `?city=${encodeURIComponent(city)}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&persons=${encodeURIComponent(persons)}`;
+        }
+    </script>
+</head>
+<body class="bg-light py-4">
+
+<div class="container">
+
+    <h1 class="mb-4">Hotel Search</h1>
+
+    <!--
+        Form sends individual query parameters instead of the datastar JSON parameter
+        Example: /hotels/stream?city=Rotterdam&startDate=2025-01-01&endDate=2025-12-31&persons=1
+    -->
+    <form class="row g-3 mb-4" data-on:submit="@get('/hotels/stream' + buildQueryString(), {retry: 'never'})">
+        <div class="col-md-3">
+            <label class="form-label">City</label>
+            <input type="text" class="form-control" name="city" value="Rotterdam" tabindex="1" autofocus required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Start Date</label>
+            <input type="date" class="form-control" name="startDate" value="2025-01-01" tabindex="2" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">End Date</label>
+            <input type="date" class="form-control" name="endDate" value="2025-12-31" tabindex="3" required>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Persons</label>
+            <input type="number" class="form-control" name="persons" value="1" min="1" max="20" tabindex="4" required>
+        </div>
+        <div class="col-md-1 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100" tabindex="5">Search</button>
+        </div>
+    </form>
+
+    <!-- Results container with signals for displaying hotel data -->
+    <div id="hotels" data-signals="{hotelName: null, city: null, from: null, to: null, maxPersons: null, errorMessage: null}">
+        <div data-show="$hotelName !== null">
+            <h2 class="mb-3">Results</h2>
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title" data-show="$errorMessage === null" data-text="$hotelName + ' (' + $city + ')'"></h5>
+                    <p class="card-text" data-show="$errorMessage === null" data-text="'From: ' + $from + ' To: ' + $to + ' | Max Persons: ' + $maxPersons"></p>
+                    <p class="card-text text-danger" data-show="$errorMessage !== null" data-text="'Hotel: ' + $hotelName + ', message: ' + $errorMessage"></p>
+                    <ul id="rooms" class="list-group list-group-flush">
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

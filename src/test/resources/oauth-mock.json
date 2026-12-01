@@ -1,0 +1,30 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "url": "/oauth/token",
+    "bodyPatterns": [
+      { "contains": "grant_type=client_credentials" }
+    ],
+    "headers": {
+      "Authorization": {
+        "matches": "Basic .*"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "transformers": [
+      "response-template"
+    ],
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "access_token": "IBIS-CLIENT-CREDENTIALS-TOKEN",
+      "token_type": "Bearer",
+      "expires_in": 3600,
+      "issued_at": "{{now epoch}}"
+    }
+  }
+}

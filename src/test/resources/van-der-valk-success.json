@@ -1,0 +1,27 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/valk",
+    "headers": {
+      "X-API-TOKEN": { "equalTo": "VALK-SECRET-TOKEN" }
+    },
+    "queryParameters": {
+      "startDate": { "matches": ".*" },
+      "endDate": { "matches": ".*" },
+      "city": { "matches": ".*" },
+      "persons": { "matches": ".*" }
+    }
+  },
+  "response": {
+    "status": 200,
+    "transformers": ["response-template"],
+    "delayDistribution": {
+      "type": "lognormal",
+      "median": 1,
+      "sigma": 0.4
+    },
+    "headers": { "Content-Type": "application/json" },
+    "bodyFileName": "valk-response.json"
+  }
+}

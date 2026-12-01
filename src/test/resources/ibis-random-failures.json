@@ -1,0 +1,20 @@
+{
+  "priority": 2,
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/ibis/[^/]+",
+    "headers": {
+      "Authorization": {
+        "matches": "Bearer\\s+IBIS-CLIENT-CREDENTIALS-TOKEN"
+      }
+    }
+  },
+  "response": {
+    "transformers": ["response-template"],
+    "status": 500,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "error-response.json"
+  }
+}

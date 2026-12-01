@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hotel Search</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Alpine.js -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.12.0/dist/cdn.min.js" defer></script>
+</head>
+<body class="bg-light py-4" x-data="initApp()">
+
+<div class="container" x-data="{city: 'Rotterdam', startDate: '2025-01-01', endDate: '2025-12-31', persons: 1, hotels: []}">
+
+    <h1 class="mb-4">Hotel Search</h1>
+
+    <form class="row g-3 mb-4" @submit.prevent="sse('/hotels', { bind: 'hotels', form: $el }, hotel => hotel.rooms.sort((a, b) => b.pricePerNight - a.pricePerNight))">
+        <div class="col-md-3">
+            <label class="form-label">City</label>
+            <input type="text" class="form-control" x-model="city" name="city" tabindex="1" autofocus required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Start Date</label>
+            <input type="date" class="form-control" x-model="startDate" name="startDate" tabindex="2">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">End Date</label>
+            <input type="date" class="form-control" x-model="endDate" name="endDate" tabindex="3">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Persons</label>
+            <input type="number" class="form-control" x-model="persons" name="persons" min="1" tabindex="4" required>
+        </div>
+        <div class="col-md-1 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary" tabindex="5">Search</button>
+        </div>
+    </form>
+
+    <div x-show="hotels.length > 0">
+        <h2 class="mb-3">Results</h2>
+        <template x-for="hotel in hotels" :key="hotel.hotelName + hotel.from + hotel.to">
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title" x-show="hotel.errorMessage === null" x-text="hotel.hotelName + ' (' + hotel.city + ')'"></h5>
+                    <p class="card-text" x-show="hotel.errorMessage === null" x-text="'From: ' + hotel.from + ' To: ' + hotel.to + ' | Max Persons: ' + hotel.maxPersons"></p>
+                    <p class="card-text text-danger" x-show="hotel.errorMessage !== null" x-text="'hotel: ' + hotel.hotelName + ', message: ' + hotel.errorMessage"></p>
+                    <ul class="list-group list-group-flush">
+                        <template x-for="room in hotel.rooms" :key="room.roomId">
+                            <li class="list-group-item" x-text="room.type + ' - &euro;' + room.pricePerNight + ' - Beds: ' + room.bedCount"></li>
+                        </template>
+                    </ul>
+                </div>
+            </div>
+        </template>
+    </div>
+
+</div>
+
+<script>
+    function initApp() {
+        return {
+            eventSource: null,
+
+            async get(url, config = {}) {
+                if (config.form !== null) {
+                    const formData = new FormData(config.form);
+                    const queryString = new URLSearchParams(formData).toString();
+                    url += `?${queryString}`;
+                }
+
+                const data = await request(url, config.options);
+
+                if (config.bind) {
+                    this[config.bind] = data;
+                }
+                return data;
+            },
+
+            async post(url, options) {
+                options.method = 'POST';
+                return await request(url, options);
+            },
+
+            async patch(url, options) {
+                options.method = 'PATCH';
+                return await request(url, options);
+            },
+
+            async put(url, options) {
+                options.method = 'PUT';
+                return await request(url, options);
+            },
+
+            async delete(url, options) {
+                options.method = 'DELETE';
+                return await request(url, options);
+            },
+
+            sse(url, config = {}, callback) {
+                if (this.eventSource) {
+                    this.eventSource.close();
+                    this[config.bind] = [];
+                }
+
+                if (config.form) {
+                    const formData = new FormData(config.form);
+                    const query = new URLSearchParams(formData);
+                    url += `?${query}`;
+                }
+
+                this.eventSource = new EventSource(url);
+                this.eventSource.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    if (config.bind) {
+                        this[config.bind].push(data);
+
+                        if (callback) {
+                            callback(data);
+                        }
+                    }
+                };
+            }
+        }
+    }
+
+    async function request(url, options) {
+          try {
+            const response = await fetch(url, options);
+            if (!response.ok) {
+              throw new Error(`Response status: ${response.status}`);
+            }
+
+            return await response.json();
+          } catch (error) {
+            console.error(error.message);
+          }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/hilton",
+    "headers": {
+      "Authorization": {
+        "matches": "Basic aGlsdG9uLXVzZXI6aGlsdG9uLXBhc3M="
+      }
+    },
+    "queryParameters": {
+      "startDate": { "matches": ".*" },
+      "endDate": { "matches": ".*" },
+      "city": { "matches": ".+" },
+      "persons": { "matches": ".*" }
+    }
+  },
+  "response": {
+    "transformers": ["response-template"],
+    "delayDistribution": {
+      "type": "lognormal",
+      "median": 1,
+      "sigma": 0.4
+    },
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "bodyFileName": "hilton-response.json"
+  }
+}
