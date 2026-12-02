@@ -20,7 +20,7 @@ public class ExceptionMapper {
     @ServerExceptionMapper(priority = 1)
     public RestResponse<Map<String, Object>> toResponse(WebApplicationException e) {
         var status = requireNonNullElse(e.getResponse().getStatusInfo(), Response.Status.BAD_REQUEST);
-        var message = getMessage(e);
+        var message = requireNonNullElse(getMessage(e), "No error errorMessage was provided");
         Log.error(message);
 
         return RestResponse.status(
@@ -36,10 +36,10 @@ public class ExceptionMapper {
     public RestResponse<Map<String, Object>> toResponse(ConstraintViolationException e) {
         var violations = JsonArray.of();
         e.getConstraintViolations().forEach(v -> {
-            var entry = new JsonObject();
-            entry.put("bean", v.getLeafBean().getClass().getName());
-            entry.put("errorMessage", v.getMessage());
-            entry.put("field", v.getPropertyPath().toString());
+            var entry = new JsonObject()
+                    .put("bean", v.getLeafBean().getClass().getName())
+                    .put("errorMessage", v.getMessage())
+                    .put("field", v.getPropertyPath().toString());
             violations.add(entry);
         });
 
@@ -48,7 +48,7 @@ public class ExceptionMapper {
         return RestResponse.status(
                 BAD_REQUEST, Map.of(
                         "status", 400,
-                        "errorMessage", e.getMessage(),
+                        "errorMessage", requireNonNullElse(e.getMessage(), "No error errorMessage was provided"),
                         "exception", e.getClass().getName(),
                         "violations", violations
                 )
@@ -74,6 +74,9 @@ public class ExceptionMapper {
         var cause = e.getCause();
         var maxDepth = 3;
         while (cause != null && maxDepth-- > 0) {
+            if (cause.getMessage() == null || cause.getMessage().isBlank()) {
+                break;
+            }
             result = cause.getMessage();
             cause = cause.getCause();
         }

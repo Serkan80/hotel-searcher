@@ -4,15 +4,11 @@ function init() {
 		page: '',
 
 		async get(path) {
-			const response = await fetch(path);
-            if (!response.ok) {
-                throw new Error('Network response was not ok ' + response.statusText);
-            }
-            this.data = await response.json();
+			this.data = await http.get(path);
 		},
 
 		async load(path) {
-            const response = await fetch(path);
+            const response = await http.get(path);
             if (!response.ok) {
                 this.page = 'Page not found: Network response was not ok ' + response.statusText;
             }
@@ -20,9 +16,8 @@ function init() {
         },
 
         async logout() {
-            const removeCookie = `quarkus-credential=; Max-Age=0;path=/`;
-            document.cookie = removeCookie;
-			window.location = '/pages/login';
+            await http.post('/api/auth/logout');
+            location.reload();
         }
 	}
 }

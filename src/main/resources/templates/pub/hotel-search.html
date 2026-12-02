@@ -15,7 +15,7 @@
 </head>
 <body class="bg-light py-4" x-data="initApp()">
 
-<div class="container" x-data="{city: 'Rotterdam', startDate: '2025-01-01', endDate: '2025-12-31', persons: 1, hotels: []}">
+<div class="container">
 
     <h1 class="mb-4">Hotel Search</h1>
 
@@ -65,12 +65,17 @@
     function initApp() {
         return {
             eventSource: null,
+            city: 'Rotterdam',
+            startDate: '2025-01-01',
+            endDate: '2025-12-31',
+            persons: 1,
+            hotels: [],
 
             async get(url, config = {}) {
                 if (config.form !== null) {
                     const formData = new FormData(config.form);
                     const queryString = new URLSearchParams(formData).toString();
-                    url += `?${queryString}`;
+                    url += '?' + queryString;
                 }
 
                 const data = await request(url, config.options);
@@ -110,7 +115,7 @@
                 if (config.form) {
                     const formData = new FormData(config.form);
                     const query = new URLSearchParams(formData);
-                    url += `?${query}`;
+                    url += '?' + query;
                 }
 
                 this.eventSource = new EventSource(url);
@@ -124,6 +129,11 @@
                         }
                     }
                 };
+                // the server ends the stream when done; without this EventSource reconnects and replays the search
+                this.eventSource.onerror = () => {
+                    this.eventSource.close();
+                    this.eventSource = null;
+                };
             }
         }
     }
@@ -132,7 +142,7 @@
           try {
             const response = await fetch(url, options);
             if (!response.ok) {
-              throw new Error(`Response status: ${response.status}`);
+              throw new Error('Response status: ' + response.status);
             }
 
             return await response.json();
